@@ -1,58 +1,43 @@
+# AWS Lambda - Python multithreading function
 
-# Welcome to your CDK Python project!
+This example shows how to leverage multithreading in AWS Lambda functions to download and upload content on an S3 bucket.
+To get a better understanding of how effective multithreading is, the project contains code for three Lambda functions:
+- `sequential` Lambda function: the function downloads and uploads objects sequentially;
+- `parallel` Lambda function: uses multithreading to perform the same downloads and uploads;
+- `parallel multipart` Lambda function: uses multithreading to perform the same downloads and uploads, and additionally read the content from the source bucket in chunks, and use multipart uploads to S3;
 
-This is a blank project for CDK development with Python.
+The Lambda functions code is in the `lambda_code` directory.
 
-The `cdk.json` file tells the CDK Toolkit how to execute your app.
+The project provides IaC code to deploy 
+- 3 Lambda functions
+- 2 S3 buckets (source and destination)
 
-This project is set up like a standard Python project.  The initialization
-process also creates a virtualenv within this project, stored under the `.venv`
-directory.  To create the virtualenv it assumes that there is a `python3`
-(or `python` for Windows) executable in your path with access to the `venv`
-package. If for any reason the automatic creation of the virtualenv fails,
-you can create the virtualenv manually.
+## Prerequisites
+- AWS CDK installed
+- Pipenv installed
+- Python 3.12+
+- AWS CLI configured
 
-To manually create a virtualenv on MacOS and Linux:
+## Deployment
+1. Clone the repository:
+   ```bash
+   git clone <repository-url> 
+   ```
+2. Deploy the infrastructure:
+   ```bash
+   make deploy
+   ```
+3. Create and upload the `source_obj`
+   ```bash
+   make create_source_object
+   aws s3 cp source_obj s3://<your-aws-account-id>-source-bucket
+   ```
 
-```
-$ python3 -m venv .venv
-```
+# How to measure the effectiveness of multithreading
+Both the Lambda functions have tracing enabled, and you will see the performance of the code in CloudWatch. Check out this [article](#TODO article link) for a detailed step-by-step guide.
 
-After the init process completes and the virtualenv is created, you can use the following
-step to activate your virtualenv.
-
-```
-$ source .venv/bin/activate
-```
-
-If you are a Windows platform, you would activate the virtualenv like this:
-
-```
-% .venv\Scripts\activate.bat
-```
-
-Once the virtualenv is activated, you can install the required dependencies.
-
-```
-$ pip install -r requirements.txt
-```
-
-At this point you can now synthesize the CloudFormation template for this code.
-
-```
-$ cdk synth
-```
-
-To add additional dependencies, for example other CDK libraries, just add
-them to your `setup.py` file and rerun the `pip install -r requirements.txt`
-command.
-
-## Useful commands
-
- * `cdk ls`          list all stacks in the app
- * `cdk synth`       emits the synthesized CloudFormation template
- * `cdk deploy`      deploy this stack to your default AWS account/region
- * `cdk diff`        compare deployed stack with current state
- * `cdk docs`        open CDK documentation
-
-Enjoy!
+The Lambda functions are deployed with the following setup
+- 1769MB of memory: to allow the usage of a full virtual CPU (see this [article](https://www.virtuability.com/blog/2025-08-29-how-to-fine-tune-the-memory-for-a-lambda-function/?utm_source=gh) for more info)
+- 5 minutes timeout
+- ARM 64 architecture
+- Python 3.12

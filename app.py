@@ -1,28 +1,35 @@
 #!/usr/bin/env python3
-import os
 
 import aws_cdk as cdk
 
-from python_multithreading_lambda.python_multithreading_lambda_stack import PythonMultithreadingLambdaStack
-
+from iac.lambda_function_stack import LambdaFunctionStack
+from iac.s3_bucket_stack import S3BucketStack
 
 app = cdk.App()
-PythonMultithreadingLambdaStack(app, "PythonMultithreadingLambdaStack",
-    # If you don't specify 'env', this stack will be environment-agnostic.
-    # Account/Region-dependent features and context lookups will not work,
-    # but a single synthesized template can be deployed anywhere.
 
-    # Uncomment the next line to specialize this stack for the AWS Account
-    # and Region that are implied by the current CLI configuration.
+S3BucketStack(app, "DestinationBucketStack", bucket_name_suffix="destination-bucket")
 
-    #env=cdk.Environment(account=os.getenv('CDK_DEFAULT_ACCOUNT'), region=os.getenv('CDK_DEFAULT_REGION')),
+S3BucketStack(app, "SourceBucketStack", bucket_name_suffix="source-bucket")
 
-    # Uncomment the next line if you know exactly what Account and Region you
-    # want to deploy the stack to. */
+LambdaFunctionStack(
+    app,
+    "SequentialLambdaStack",
+    function_name="SequentialLambda",
+    code_path="./lambda_code/sequential_lambda",
+)
 
-    #env=cdk.Environment(account='123456789012', region='us-east-1'),
+LambdaFunctionStack(
+    app,
+    "ParallelLambdaStack",
+    function_name="ParallelLambda",
+    code_path="./lambda_code/parallel_lambda",
+)
 
-    # For more information, see https://docs.aws.amazon.com/cdk/latest/guide/environments.html
-    )
+LambdaFunctionStack(
+    app,
+    "ParallelMultipartLambdaStack",
+    function_name="ParallelMultipartLambda",
+    code_path="./lambda_code/parallel_multipart_lambda",
+)
 
 app.synth()
